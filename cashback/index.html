@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cashback diciembre</title>
+<meta name="claude:search" content="Guía de cashback del mes que dice con qué tarjeta pagar cada tipo de compra y cuánto queda de cada tope. Muestra mosaicos grandes por categoría con la mejor tarjeta y su porcentaje, y una calculadora que da el cashback de un monto. Incluye barras de topes usados y un registro de compras. Es como una tabla de recompensas de tarjetas de crédito.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: herramienta de bolsillo; la respuesta se ve sin tocar nada
+   IDEA: el tablero de una cartera — cada compra común es un botón grande con su tarjeta ganadora
+   PICTURE: cuadrícula de mosaicos (categoría, %, tarjeta) y la calculadora justo debajo, al alcance del pulgar
+   COLOUR+TYPE: piedra #e7e4df, negro, ladrillo #c8371e + color de cada tarjeta en su etiqueta; Schibsted Grotesk
+   LAYOUT: 2 columnas en teléfono, 4 en pantalla ancha; topes y registro abajo, plegables */
+:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#151311);--panel:light-dark(#fff,#211e1b);--ink:light-dark(#121110,#f2eee8);--mute:light-dark(#5f5a52,#a59e94);--line:light-dark(#d3cec6,#38332e);--acc:#c8371e;--track:light-dark(#ece8e2,#2f2b27);--mp:#0a8fd6;--stori:#0f9b7f;--plata:#e8590c;--didi:#f08c00}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+.wrap{max-width:1000px;margin:0 auto;padding:0 max(4vw,12px)}
+h2{font-size:20px;margin:0 0 10px;font-weight:700}
+.sub{color:var(--mute);margin:0;font-size:14px}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.cc{vertical-align:middle;display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;white-space:nowrap}
+.cc img{width:38px;aspect-ratio:1.586;border-radius:4px;box-shadow:0 1px 3px rgba(0,0,0,.25);display:block}
+.ico{width:44px;height:44px;display:block;flex:none}
+.pill{display:inline-block;font-size:13px;font-weight:700;color:#fff;padding:2px 9px;border-radius:20px;white-space:nowrap}
+.c-mp{background:var(--mp)}.c-stori{background:var(--stori)}.c-plata{background:var(--plata)}.c-didi{background:var(--didi);color:#1a1200}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{padding:18px 0 10px;display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+header h1{font-size:clamp(26px,6vw,38px);line-height:1.05;margin:0;font-weight:800}
+</style>
+<header class="wrap">
+  <h1>Cashback de diciembre</h1>
+  <p class="sub"><a href="../" style="color:inherit">← Herramientas</a> · Actualizado <b id="upd"></b></p>
+</header>
+
+<style>
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(min-width:720px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.tile{all:unset;box-sizing:border-box;cursor:pointer;background:var(--panel);border:2px solid var(--line);border-radius:16px;padding:12px 12px 11px;display:flex;flex-direction:column;gap:4px;min-height:116px;transition:transform .12s,border-color .12s}
+.tile:active{transform:scale(.97)}
+.tile:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.tile[aria-pressed=true]{border-color:var(--ink)}
+.tile .hd{display:flex;align-items:center;gap:8px}
+.tile .nm{font-weight:600;font-size:14px;line-height:1.2;overflow-wrap:anywhere}
+.tile .row{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:auto}
+.tile .p{font-size:34px;font-weight:800;line-height:1}
+.tile .tc{width:56px;aspect-ratio:1.586;border-radius:5px;box-shadow:0 2px 6px rgba(0,0,0,.25);display:block}
+.tile .lf{font-size:12px;color:var(--mute)}
+.mbar{height:5px;background:var(--track);border-radius:3px;overflow:hidden}
+.mbar i{display:block;height:100%;background:var(--ink);opacity:.55}
+.more{display:flex;gap:8px;overflow-x:auto;padding:12px 0 4px;scrollbar-width:none}
+.more::-webkit-scrollbar{display:none}
+.chip{all:unset;box-sizing:border-box;cursor:pointer;flex:none;min-height:44px;display:flex;align-items:center;gap:8px;padding:6px 12px;border-radius:22px;background:var(--panel);border:2px solid var(--line);font-size:14px;font-weight:600}
+.chip b{font-weight:800}
+.chip img{width:28px;height:28px}
+.chip[aria-pressed=true]{border-color:var(--ink)}
+.chip:focus-visible{outline:3px solid var(--acc)}
+</style>
+<section class="wrap">
+  <div class="grid" id="grid"></div>
+  <div class="more" id="more" aria-label="Otras categorías"></div>
+</section>
+
+<style>
+.calc{margin:12px 0 0;background:var(--panel);border:2px solid var(--ink);border-radius:18px;padding:16px}
+.calc .top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.calc .bigcard{width:clamp(120px,34vw,170px);aspect-ratio:1.586;border-radius:9px;box-shadow:0 4px 14px rgba(0,0,0,.25);display:block;margin:6px 0 4px}
+.calc .bigico{width:30px;height:30px;vertical-align:middle;margin-right:4px}
+.calc .what{font-size:14px;color:var(--mute)}
+.calc .cat{font-size:22px;font-weight:800;line-height:1.15}
+.calc .big{font-size:44px;font-weight:800;line-height:1;text-align:right}
+.amt{display:flex;align-items:center;gap:6px;margin:14px 0 8px;border:2px solid var(--line);border-radius:12px;padding:0 12px;background:var(--bg)}
+.amt:focus-within{border-color:var(--acc)}
+.amt span{font-size:22px;font-weight:700;color:var(--mute)}
+.amt input{all:unset;flex:1;font-size:24px;font-weight:700;min-height:54px;width:100%}
+.quick{display:flex;gap:6px;flex-wrap:wrap}
+.quick button{all:unset;cursor:pointer;min-height:40px;padding:0 12px;border-radius:10px;border:1px solid var(--line);font-size:14px;font-weight:600}
+.quick button:focus-visible{outline:3px solid var(--acc)}
+.out{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.out .back{font-size:28px;font-weight:800}
+.out p{margin:4px 0 0;font-size:15px}
+.alts{list-style:none;margin:10px 0 0;padding:0;font-size:14px;color:var(--mute)}
+.alts li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:4px 0}
+.alts img{width:30px;aspect-ratio:1.586;border-radius:3px;vertical-align:middle;margin-right:6px}
+.note{font-size:13px;color:var(--mute);margin-top:8px}
+</style>
+<section class="wrap">
+  <div class="calc" id="calc" aria-live="polite">
+    <div class="top"><div><div class="what">Paga con</div><div id="cCard"></div><div class="cat" id="cName"></div></div><div class="big" id="cPct"></div></div>
+    <label class="amt" for="amt"><span>$</span><input id="amt" type="number" inputmode="decimal" min="0" step="0.01" placeholder="Monto de la compra" aria-label="Monto de la compra"></label>
+    <div class="quick" id="quick"></div>
+    <div class="out" id="out"></div>
+  </div>
+</section>
+
+<style>
+.sec{margin:16px auto 0}
+details.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:0 16px}
+details.panel summary{cursor:pointer;list-style:none;min-height:56px;display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:700;font-size:17px}
+details.panel summary::-webkit-details-marker{display:none}
+details.panel summary::after{content:"+";font-size:24px;font-weight:400;color:var(--mute)}
+details.panel[open] summary::after{content:"–"}
+details.panel>div{padding:0 0 16px}
+.cap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:10px 0;border-top:1px solid var(--line)}
+.cap .bar{grid-column:1/-1;height:8px;background:var(--track);border-radius:4px;overflow:hidden}
+.cap .bar i{display:block;height:100%;background:var(--mp)}
+.cap .r{text-align:right;font-weight:700}
+.cap small{color:var(--mute);font-size:13px}
+.gl{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;padding:4px 0 10px}
+.gl b{font-size:26px}
+.log{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:10px 0;border-top:1px solid var(--line);font-size:15px}
+.log small{color:var(--mute);font-size:13px}
+.log .r{text-align:right;font-weight:700}
+footer{padding:18px 0 40px}
+</style>
+<section class="wrap sec">
+  <details class="panel" id="dCaps"><summary><span>Topes de Mercado Pago <span class="sub" id="gSum" style="font-weight:600"></span></span></summary><div id="caps"></div></details>
+</section>
+<section class="wrap sec">
+  <details class="panel"><summary><span>Compras registradas <span class="sub" id="lSum" style="font-weight:600"></span></span></summary><div id="log"></div></details>
+</section>
+<footer class="wrap">
+  <p class="sub">Para registrar una compra dile a Claude: "pagué $X en Y con Z", y actualiza esta página en el mismo link. Los topes de Stori, Plata y DiDi no están registrados; revisa la "?" en cada app. El cashback de Mercado Pago llega en Meli Dólares (≈$20 c/u). Las tasas cambian cada mes.</p>
+</footer>
+
+<script>
+{
+const UPDATED='8 dic 2026';
+const CARD={mp:'Mercado Pago',stori:'Stori',plata:'Plata',didi:'DiDi'};
+// Topes de Mercado Pago. group 'camp' = campaña por categorías (tope global 300)
+const CAPS={
+  super:{name:'Supermercado',pct:5,cap:150,group:null},
+  gas:{name:'Gasolineras',pct:4,cap:100,group:'camp'},
+  rest:{name:'Restaurantes',pct:4,cap:100,group:'camp'},
+  abar:{name:'Abarrotes y conveniencia',pct:4,cap:100,group:'camp'},
+  med:{name:'Servicios médicos',pct:6,cap:100,group:'camp'},
+  ropa:{name:'Ropa, calzado y accesorios',pct:6,cap:100,group:'camp'},
+  elec:{name:'Electrónica y cómputo',pct:6,cap:100,group:'camp'}
+};
+const GLOBAL={camp:300};
+// Registro de compras (cashback real abonado)
+const LOG=[
+  {d:'4 dic',shop:'Est. Servicio Iraola (gasolina)',amt:1113.23,card:'mp',cap:'gas',cb:44.13},
+  {d:'6 dic',shop:'Restaurante Matea',amt:496,card:'mp',cap:'rest',cb:19.66},
+  {d:'7 dic',shop:'Walmart',amt:null,card:'mp',cap:'super',cb:89.10}
+];
+// Categorías: main = mosaico grande; opciones de mayor a menor %
+const CATS=[
+  {k:'super',name:'Supermercado',main:1,opts:[{c:'mp',p:5,cap:'super'},{c:'stori',p:3},{c:'didi',p:2},{c:'plata',p:1}]},
+  {k:'gas',name:'Gasolina',main:1,opts:[{c:'mp',p:4,cap:'gas'},{c:'didi',p:2},{c:'plata',p:1}]},
+  {k:'abar',name:'Abarrotes / OXXO',main:1,opts:[{c:'mp',p:4,cap:'abar'},{c:'plata',p:1}]},
+  {k:'cine',name:'Cine',main:1,opts:[{c:'plata',p:5}]},
+  {k:'rest',name:'Restaurante',main:1,opts:[{c:'mp',p:4,cap:'rest'},{c:'plata',p:1}]},
+  {k:'med',name:'Médico',main:1,opts:[{c:'mp',p:6,cap:'med'},{c:'plata',p:1}]},
+  {k:'farm',name:'Farmacia',main:1,note:'Confirma con tu primera compra que la farmacia cuente como "Servicios médicos" en Mercado Pago.',opts:[{c:'mp',p:6,cap:'med'},{c:'plata',p:1}]},
+  {k:'otro',name:'Lo demás',main:1,opts:[{c:'plata',p:1}]},
+  {k:'delsol',name:'Del Sol / Woolworth',opts:[{c:'plata',p:10}]},
+  {k:'tel',name:'Recargas e internet',opts:[{c:'didi',p:6},{c:'stori',p:3}]},
+  {k:'ropa',name:'Ropa',opts:[{c:'mp',p:6,cap:'ropa'},{c:'plata',p:1}]},
+  {k:'elec',name:'Electrónica',opts:[{c:'mp',p:6,cap:'elec'},{c:'plata',p:1}]},
+  {k:'hogar',name:'Hogar y reparaciones',opts:[{c:'plata',p:5}]},
+  {k:'app',name:'Uber y delivery',opts:[{c:'stori',p:3},{c:'didi',p:2}]},
+  {k:'stream',name:'Streaming',opts:[{c:'stori',p:1},{c:'plata',p:1}]}
+];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const mx=n=>'$'+n.toLocaleString('es-MX',{minimumFractionDigits:2,maximumFractionDigits:2});
+const mx0=n=>'$'+Math.round(n).toLocaleString('es-MX');
+const pill=c=>`<span class="cc"><img src="img/c-${c}.webp" alt="">${CARD[c]}</span>`;
+const ico=k=>`img/i-${k}.webp`;
+const used={};for(const l of LOG){if(l.cap)used[l.cap]=(used[l.cap]||0)+l.cb}
+const gUsed={camp:0};for(const k in CAPS){const g=CAPS[k].group;if(g)gUsed[g]+=(used[k]||0)}
+const left=k=>{const c=CAPS[k];let r=c.cap-(used[k]||0);if(c.group)r=Math.min(r,GLOBAL[c.group]-gUsed[c.group]);return Math.max(0,+r.toFixed(2))};
+const best=cat=>cat.opts.find(o=>!o.cap||left(o.cap)>0)||cat.opts.at(-1);
+let sel=0;try{const s=localStorage.getItem('cb-k');const i=CATS.findIndex(c=>c.k===s);if(i>=0)sel=i}catch(e){}
+
+$('upd').textContent=UPDATED;
+$('grid').innerHTML=CATS.map((c,i)=>{if(!c.main)return'';const b=best(c);let cap='';
+  if(b.cap){const r=left(b.cap),pc=r/CAPS[b.cap].cap*100;cap=`<div class="lf">quedan ${mx0(r/(b.p/100))} de compras</div><div class="mbar"><i style="width:${pc}%"></i></div>`}
+  return `<button class="tile" data-i="${i}"><span class="hd"><img class="ico" src="${ico(c.k)}" alt=""><span class="nm">${esc(c.name)}</span></span><span class="row"><span class="p">${b.p}%</span><img class="tc" src="img/c-${b.c}.webp" alt="${CARD[b.c]}" title="${CARD[b.c]}"></span>${cap}</button>`}).join('');
+$('more').innerHTML=CATS.map((c,i)=>c.main?'':`<button class="chip" data-i="${i}"><img src="${ico(c.k)}" alt="">${esc(c.name)} <b>${best(c).p}%</b></button>`).join('');
+$('quick').innerHTML=[200,500,1000,2000].map(v=>`<button data-v="${v}">$${v.toLocaleString('es-MX')}</button>`).join('');
+
+function pick(i,scroll){sel=i;try{localStorage.setItem('cb-k',CATS[i].k)}catch(e){}
+  document.querySelectorAll('[data-i]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.i===i));
+  render();if(scroll)$('calc').scrollIntoView({behavior:'smooth',block:'nearest'})}
+function render(){
+  const cat=CATS[sel],b=best(cat),amt=parseFloat($('amt').value)||0;
+  $('cCard').innerHTML=`<img class="bigcard" src="img/c-${b.c}.webp" alt="Tarjeta ${CARD[b.c]}">`;
+  $('cName').innerHTML=`${CARD[b.c]}<div class="what"><img class="bigico" src="${ico(cat.k)}" alt="">${esc(cat.name)}</div>`;$('cPct').textContent=b.p+'%';
+  let h='';
+  if(amt>0){
+    if(b.cap){const r=left(b.cap),cb=Math.min(amt*b.p/100,r),over=Math.max(0,amt-r/(b.p/100));
+      h+=`<div class="back num">Te regresan ${mx(cb)}</div>`;
+      if(over>0.005){const nx=cat.opts.find(o=>o!==b&&!o.cap);h+=`<p>Rebasa el tope por <b class="num">${mx(over)}</b>.${nx?` Esa parte rinde más con ${pill(nx.c)} ${nx.p}% (${mx(over*nx.p/100)}).`:''}</p>`}
+    }else h+=`<div class="back num">Te regresan ${mx(amt*b.p/100)}</div>`;
+  }else h+=`<p class="sub">Escribe el monto o toca un botón para ver cuánto te regresan.</p>`;
+  if(b.cap)h+=`<p class="sub" style="margin-top:6px">Quedan <b class="num">${mx(left(b.cap))}</b> de cashback en esta categoría (≈${mx0(left(b.cap)/(b.p/100))} de compras).</p>`;
+  const o=cat.opts.filter(x=>x!==b);
+  if(o.length)h+=`<ul class="alts">${o.map(x=>`<li><span><img src="img/c-${x.c}.webp" alt="">Si no: ${CARD[x.c]}${x.cap&&left(x.cap)<=0?' (tope lleno)':''}</span><span class="num">${x.p}%</span></li>`).join('')}</ul>`;
+  if(cat.note)h+=`<p class="note">${esc(cat.note)}</p>`;
+  $('out').innerHTML=h;
+}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-i]');if(t){pick(+t.dataset.i,true);return}
+  const q=e.target.closest('[data-v]');if(q){$('amt').value=q.dataset.v;render()}});
+$('amt').addEventListener('input',render);
+pick(sel,false);
+
+$('gSum').textContent=`· queda ${mx(GLOBAL.camp-gUsed.camp)} global`;
+$('caps').innerHTML=`<div class="gl"><span>Tope global de la campaña</span><b class="num">${mx(GLOBAL.camp-gUsed.camp)}</b><small class="sub">usado ${mx(gUsed.camp)} de ${mx(GLOBAL.camp)} · el supermercado va aparte</small></div>`+
+  Object.entries(CAPS).map(([k,c])=>{const u=used[k]||0,r=left(k);
+  return `<div class="cap"><span>${esc(c.name)} · ${c.pct}%</span><span class="r num">${mx(r)}</span><div class="bar"><i style="width:${Math.min(100,u/c.cap*100)}%"></i></div><small>usado ${mx(u)} de ${mx(c.cap)}</small><small class="num">≈${mx0(r/(c.pct/100))} de compras</small></div>`}).join('');
+
+const tot=LOG.reduce((s,l)=>s+l.cb,0);
+$('lSum').textContent=`· ${mx(tot)} ganado`;
+$('log').innerHTML=LOG.map(l=>`<div class="log"><span>${esc(l.shop)}</span><span class="r num">+${mx(l.cb)}</span><small>${esc(l.d)} · ${CARD[l.card]}</small><small class="num">${l.amt==null?'':mx(l.amt)}</small></div>`).join('');
+}
+</script>
+</body>
+</html>
