@@ -23,7 +23,7 @@ h2{font-size:20px;margin:0 0 10px;font-weight:700}
 .num{font-variant-numeric:tabular-nums;white-space:nowrap}
 .cc{vertical-align:middle;display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;white-space:nowrap}
 .cc img{width:38px;aspect-ratio:1.586;border-radius:4px;box-shadow:0 1px 3px rgba(0,0,0,.25);display:block}
-.ico{width:44px;height:44px;display:block;flex:none}
+.ico{width:38px;height:38px;display:block;flex:none}
 .pill{display:inline-block;font-size:13px;font-weight:700;color:#fff;padding:2px 9px;border-radius:20px;white-space:nowrap}
 .c-mp{background:var(--mp)}.c-stori{background:var(--stori)}.c-plata{background:var(--plata)}.c-didi{background:var(--didi);color:#1a1200}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -47,8 +47,8 @@ header h1{font-size:clamp(26px,6vw,38px);line-height:1.05;margin:0;font-weight:8
 .tile:active{transform:scale(.97)}
 .tile:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .tile[aria-pressed=true]{border-color:var(--ink)}
-.tile .hd{display:flex;align-items:center;gap:8px}
-.tile .nm{font-weight:600;font-size:14px;line-height:1.2;overflow-wrap:anywhere}
+.tile .hd{display:flex;align-items:center;gap:6px}
+.tile .nm{font-weight:600;font-size:14px;line-height:1.2;overflow-wrap:break-word;hyphens:auto}
 .tile .row{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:auto}
 .tile .p{font-size:34px;font-weight:800;line-height:1}
 .tile .tc{width:56px;aspect-ratio:1.586;border-radius:5px;box-shadow:0 2px 6px rgba(0,0,0,.25);display:block}
@@ -65,7 +65,6 @@ header h1{font-size:clamp(26px,6vw,38px);line-height:1.05;margin:0;font-weight:8
 </style>
 <section class="wrap">
   <div class="grid" id="grid"></div>
-  <div class="more" id="more" aria-label="Otras categorías"></div>
 </section>
 
 <style>
@@ -161,13 +160,13 @@ const CATS=[
   {k:'med',name:'Médico',main:1,opts:[{c:'mp',p:6,cap:'med'},{c:'plata',p:1}]},
   {k:'farm',name:'Farmacia',main:1,note:'Confirma con tu primera compra que la farmacia cuente como "Servicios médicos" en Mercado Pago.',opts:[{c:'mp',p:6,cap:'med'},{c:'plata',p:1}]},
   {k:'otro',name:'Lo demás',main:1,opts:[{c:'plata',p:1}]},
-  {k:'delsol',name:'Del Sol / Woolworth',opts:[{c:'plata',p:10}]},
-  {k:'tel',name:'Recargas e internet',opts:[{c:'didi',p:6},{c:'stori',p:3}]},
-  {k:'ropa',name:'Ropa',opts:[{c:'mp',p:6,cap:'ropa'},{c:'plata',p:1}]},
-  {k:'elec',name:'Electrónica',opts:[{c:'mp',p:6,cap:'elec'},{c:'plata',p:1}]},
-  {k:'hogar',name:'Hogar y reparaciones',opts:[{c:'plata',p:5}]},
-  {k:'app',name:'Uber y delivery',opts:[{c:'stori',p:3},{c:'didi',p:2}]},
-  {k:'stream',name:'Streaming',opts:[{c:'stori',p:1},{c:'plata',p:1}]}
+  {k:'delsol',name:'Del Sol / Woolworth',main:1,opts:[{c:'plata',p:10}]},
+  {k:'tel',name:'Recargas e internet',main:1,opts:[{c:'didi',p:6},{c:'stori',p:3}]},
+  {k:'ropa',name:'Ropa',main:1,opts:[{c:'mp',p:6,cap:'ropa'},{c:'plata',p:1}]},
+  {k:'elec',name:'Electrónica',main:1,opts:[{c:'mp',p:6,cap:'elec'},{c:'plata',p:1}]},
+  {k:'hogar',name:'Hogar y reparaciones',main:1,opts:[{c:'plata',p:5}]},
+  {k:'app',name:'Uber y delivery',main:1,opts:[{c:'stori',p:3},{c:'didi',p:2}]},
+  {k:'stream',name:'Streaming',main:1,opts:[{c:'stori',p:1},{c:'plata',p:1}]}
 ];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
@@ -185,7 +184,6 @@ $('upd').textContent=UPDATED;
 $('grid').innerHTML=CATS.map((c,i)=>{if(!c.main)return'';const b=best(c);let cap='';
   if(b.cap){const r=left(b.cap),pc=r/CAPS[b.cap].cap*100;cap=`<div class="lf">quedan ${mx0(r/(b.p/100))} de compras</div><div class="mbar"><i style="width:${pc}%"></i></div>`}
   return `<button class="tile" data-i="${i}"><span class="hd"><img class="ico" src="${ico(c.k)}" alt=""><span class="nm">${esc(c.name)}</span></span><span class="row"><span class="p">${b.p}%</span><img class="tc" src="img/c-${b.c}.webp" alt="${CARD[b.c]}" title="${CARD[b.c]}"></span>${cap}</button>`}).join('');
-$('more').innerHTML=CATS.map((c,i)=>c.main?'':`<button class="chip" data-i="${i}"><img src="${ico(c.k)}" alt="">${esc(c.name)} <b>${best(c).p}%</b></button>`).join('');
 $('quick').innerHTML=[200,500,1000,2000].map(v=>`<button data-v="${v}">$${v.toLocaleString('es-MX')}</button>`).join('');
 
 function pick(i,scroll){sel=i;try{localStorage.setItem('cb-k',CATS[i].k)}catch(e){}
