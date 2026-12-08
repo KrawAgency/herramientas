@@ -181,7 +181,7 @@ let sel=0;try{const s=localStorage.getItem('cb-k');const i=CATS.findIndex(c=>c.k
 
 $('upd').textContent=UPDATED;
 $('grid').innerHTML=CATS.map((c,i)=>{if(!c.main)return'';const b=best(c);let cap='';
-  if(b.cap){const r=left(b.cap),pc=r/CAPS[b.cap].cap*100;cap=`<div class="lf">quedan ${mx0(r/(b.p/100))} de compras</div><div class="mbar"><i style="width:${pc}%"></i></div>`}
+  if(b.cap){const r=left(b.cap),pc=r/CAPS[b.cap].cap*100;cap=`<div class="lf">hasta ${mx0(r/(b.p/100))}</div><div class="mbar"><i style="width:${pc}%"></i></div>`}
   return `<button class="tile" data-i="${i}"><span class="hd"><img class="ico" src="${ico(c.k)}" alt=""><span class="nm">${esc(c.name)}</span></span><span class="row"><span class="p">${b.p}%</span><img class="tc" src="img/c-${b.c}.webp" alt="${CARD[b.c]}" title="${CARD[b.c]}"></span>${cap}</button>`}).join('');
 $('quick').innerHTML=[200,500,1000,2000].map(v=>`<button data-v="${v}">$${v.toLocaleString('es-MX')}</button>`).join('');
 
