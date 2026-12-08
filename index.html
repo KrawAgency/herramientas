@@ -601,11 +601,13 @@
 
     const byName = (a, b) => a.name.localeCompare(b.name, 'es');
 
-    // Categorías con su número de herramientas: la más grande primero
+    // Categorías: las de PINNED van primero, en ese orden; luego la más grande primero
+    const PINNED = ['Personal'];
+    const pin = t => { const i = PINNED.indexOf(t); return i < 0 ? PINNED.length : i; };
     const totals = {};
     tools.forEach(t => { totals[t.tag] = (totals[t.tag] || 0) + 1; });
     const tags = Object.keys(totals)
-      .sort((a, b) => totals[b] - totals[a] || a.localeCompare(b, 'es'));
+      .sort((a, b) => pin(a) - pin(b) || totals[b] - totals[a] || a.localeCompare(b, 'es'));
 
     let currentTag  = tags.includes(saved.get('launcher-tag')) ? saved.get('launcher-tag') : ALL;
     sort.value      = saved.get('launcher-sort') || 'cat';
